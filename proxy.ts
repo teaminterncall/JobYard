@@ -42,7 +42,11 @@ export async function proxy(request: NextRequest) {
     const isProfileRoute =
         pathname === '/profile' || pathname.startsWith('/profile/')
 
-    const isProtectedRoute = isAdminRoute || isProfileRoute
+    const isResumeRoute =
+        pathname === '/resumes' || pathname.startsWith('/resumes/')
+
+    const isProtectedRoute =
+        isAdminRoute || isProfileRoute || isResumeRoute
 
     // If accessing a protected route without a user, redirect to login
     if (isProtectedRoute && !user) {
