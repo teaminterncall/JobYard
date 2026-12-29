@@ -43,7 +43,7 @@ export default function JobBoard() {
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto' }}>
       <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '2rem', fontWeight: 800 }}>Explore Opportunities</h1>
+        <h1 style={{ fontSize: '2rem', fontWeight: 800 }}>Xplore Opportunities</h1>
         <p style={{ color: 'var(--text2)' }}>Find the perfect role that matches your skills.</p>
       </div>
 
