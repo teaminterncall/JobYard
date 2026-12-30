@@ -35,17 +35,29 @@ export async function proxy(request: NextRequest) {
         data: { user },
     } = await supabase.auth.getUser()
 
-    const isProtectedRoute = request.nextUrl.pathname.startsWith('/admin')
+    const pathname = request.nextUrl.pathname
+
+    const isAdminRoute = pathname.startsWith('/admin')
+
+    const isProfileRoute =
+        pathname === '/profile' || pathname.startsWith('/profile/')
+
+    const isResumeRoute =
+        pathname === '/resumes' || pathname.startsWith('/resumes/')
+
+    const isProtectedRoute =
+        isAdminRoute || isProfileRoute || isResumeRoute
 
     // If accessing a protected route without a user, redirect to login
     if (isProtectedRoute && !user) {
         const url = request.nextUrl.clone()
-        url.pathname = '/auth/login'
+        url.pathname = '/login'
+        url.searchParams.set('next', pathname)
         return NextResponse.redirect(url)
     }
 
     // Role-based protection: check profiles table if accessing /admin
-    if (isProtectedRoute && user) {
+    if (isAdminRoute && user) {
         const { data: profile } = await supabase
             .from('profiles')
             .select('role')
