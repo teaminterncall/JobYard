@@ -8,7 +8,6 @@ export default function WeekendSessionsPage() {
   const [sessions, setSessions] = useState<any[]>([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, totalPages: 1 });
   const [loading, setLoading] = useState(true);
-
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isProfileComplete, setIsProfileComplete] = useState(false);
 
@@ -47,7 +46,6 @@ export default function WeekendSessionsPage() {
 
   useEffect(() => {
     let ignore = false;
-
     const init = async () => {
       const supabase = createBrowserClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -59,7 +57,6 @@ export default function WeekendSessionsPage() {
       fetchSessions(1);
       if (session) checkProfile();
     };
-
     init();
     return () => { ignore = true; };
   }, []);
@@ -74,7 +71,6 @@ export default function WeekendSessionsPage() {
       router.push('/profile');
       return;
     }
-
     // Opens the session in a new tab if validation passes
     window.open(link_url, '_blank', 'noopener,noreferrer');
   };

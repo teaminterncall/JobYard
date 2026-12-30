@@ -63,7 +63,6 @@ export default function ProfilePage() {
     e.preventDefault();
     setSaving(true);
     setMessage({ text: '', type: '' });
-
     try {
       const payload = { ...formData };
       if (payload.graduation_year) {
@@ -110,7 +109,6 @@ export default function ProfilePage() {
         <h1 style={{ fontSize: '2rem', fontWeight: 800 }}>Your Profile</h1>
         <p style={{ color: 'var(--text2)' }}>Manage your personal information.</p>
       </div>
-
       <div className="card">
         {message.text && (
           <div style={{
@@ -123,7 +121,6 @@ export default function ProfilePage() {
             {message.text}
           </div>
         )}
-
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div>
             <label className="label">Full Name</label>
@@ -191,7 +188,6 @@ export default function ProfilePage() {
               onChange={handleChange}
             />
           </div>
-
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
             <button type="submit" className="btn btn-primary" disabled={saving} style={{ minWidth: '120px' }}>
               {saving ? 'Saving...' : 'Save Profile'}

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-// import { supabase } from '@/lib/supabase-client';
 import { createBrowserClient } from '@supabase/ssr';
 import Link from 'next/link';
 
@@ -60,8 +59,6 @@ export default function ApplicationsPage() {
     return () => {
       ignore = true;
     };
-
-    // fetchApplications();
   }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -195,7 +192,6 @@ export default function ApplicationsPage() {
                 <input required type="text" name="job_title" className="input-field" value={formData.job_title} onChange={handleInputChange} />
               </div>
             </div>
-
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               <div>
                 <label className="label">Location</label>
@@ -206,7 +202,6 @@ export default function ApplicationsPage() {
                 <input type="text" name="platform" className="input-field" value={formData.platform} onChange={handleInputChange} placeholder="e.g. JobYard, LinkedIn" />
               </div>
             </div>
-
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
               <div>
                 <label className="label">Status</label>
@@ -240,7 +235,6 @@ export default function ApplicationsPage() {
           </form>
         </div>
       )}
-
       {loading ? (
         <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--text2)' }}>Loading applications...</div>
       ) : applications.length === 0 ? (
@@ -269,7 +263,6 @@ export default function ApplicationsPage() {
                   <button onClick={() => handleDelete(app.id)} className="btn btn-danger" style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem' }}>Delete</button>
                 </div>
               </div>
-
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap', fontSize: '0.875rem' }}>
                 <span style={{ color: 'var(--text3)' }}>Platform: <span style={{ color: 'var(--text)' }}>{app.platform}</span></span>
                 <span style={{ color: 'var(--border2)' }}>|</span>
@@ -283,7 +276,6 @@ export default function ApplicationsPage() {
                   </>
                 )}
               </div>
-
               {app.notes && (
                 <div style={{ backgroundColor: 'var(--surface2)', padding: '0.75rem', borderRadius: '6px', fontSize: '0.875rem', color: 'var(--text2)', whiteSpace: 'pre-wrap' }}>
                   {app.notes}

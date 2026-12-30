@@ -28,7 +28,6 @@ export default function ResumesPage() {
     return () => {
       ignore = true;
     };
-    // fetchResumes();
   }, []);
 
   const fetchResumes = async () => {
@@ -153,7 +152,6 @@ export default function ResumesPage() {
           </label>
         </div>
       </div>
-
       <div>
         <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem', fontWeight: 600 }}>Your Files</h2>
         {loading ? (

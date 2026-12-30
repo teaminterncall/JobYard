@@ -90,7 +90,6 @@ export default function ResourcesPage() {
         <h1 style={{ fontSize: '2rem', fontWeight: 800 }}>Preparation Resources</h1>
         <p style={{ color: 'var(--text2)' }}>Access a curated library of learning roadmaps, guides, and tools.</p>
       </div>
-
       <div className="card" style={{ marginBottom: '2rem' }}>
         <form onSubmit={handleSearch} style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 200px' }}>

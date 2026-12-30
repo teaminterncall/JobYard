@@ -14,11 +14,9 @@ export default function JobDetailsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isProfileComplete, setIsProfileComplete] = useState(false);
-  // const [signedOut, setSignedOut] = useState(false);
 
   useEffect(() => {
     let ignore = false;
-
     async function loadData() {
       try {
         const supabase = createBrowserClient(
@@ -27,7 +25,6 @@ export default function JobDetailsPage() {
         );
         const { data: { session } } = await supabase.auth.getSession();
         if (ignore) return;
-
         // the job is public; the profile is only fetched when logged in
         const [jobRes, profileRes] = await Promise.all([
           fetch(`/api/jobs/${id}`),
@@ -82,7 +79,6 @@ export default function JobDetailsPage() {
             <div>
               <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '0.5rem' }}>{job.title}</h1>
               <p style={{ fontSize: '1.25rem', color: 'var(--text2)', marginBottom: '1rem' }}>{job.company} • {job.location}</p>
-
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <span className="badge badge-info">{job.job_type}</span>
                 <span className="badge badge-orange">
@@ -95,7 +91,6 @@ export default function JobDetailsPage() {
                 )}
               </div>
             </div>
-
             <div style={{ display: 'flex', gap: '1rem' }}>
               {isAdmin && (
                 <Link href={`/admin/jobs?edit=${job.id}`} className="btn btn-outline">
@@ -139,7 +134,6 @@ export default function JobDetailsPage() {
           {job.description}
         </div>
       </div>
-
       {job.expires_at && (
         <div style={{ fontSize: '0.875rem', color: 'var(--text3)', textAlign: 'right' }}>
           Listing expires: {new Date(job.expires_at).toLocaleDateString()}
