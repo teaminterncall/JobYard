@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-
+import { createBrowserClient } from '@supabase/ssr';
 export default function WeekendSessionsPage() {
   const router = useRouter();
   const [sessions, setSessions] = useState<any[]>([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, totalPages: 1 });
   const [loading, setLoading] = useState(true);
-  
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isProfileComplete, setIsProfileComplete] = useState(false);
 
@@ -46,22 +45,32 @@ export default function WeekendSessionsPage() {
   };
 
   useEffect(() => {
-    checkProfile();
-    fetchSessions(1);
-  }, []);
+    let ignore = false;
+    const init = async () => {
+      const supabase = createBrowserClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      );
+      const { data: { session } } = await supabase.auth.getSession();
+      if (ignore) return;
 
+      fetchSessions(1);
+      if (session) checkProfile();
+    };
+    init();
+    return () => { ignore = true; };
+  }, []);
   const handleJoinSession = (link_url: string) => {
     if (!isLoggedIn) {
       router.push('/login?next=/weekend-sessions');
       return;
     }
-    
+
     if (!isProfileComplete) {
       alert('Please complete your profile details before joining sessions.');
       router.push('/profile');
       return;
     }
-
     // Opens the session in a new tab if validation passes
     window.open(link_url, '_blank', 'noopener,noreferrer');
   };
@@ -99,10 +108,10 @@ export default function WeekendSessionsPage() {
               <div style={{ color: 'var(--text)', whiteSpace: 'pre-wrap', fontSize: '0.95rem' }}>
                 {session.description}
               </div>
-              
+
               <div style={{ borderTop: '1px solid var(--border)', paddingTop: '1rem', display: 'flex', justifyContent: 'flex-end' }}>
-                <button 
-                  onClick={() => handleJoinSession(session.link_url)} 
+                <button
+                  onClick={() => handleJoinSession(session.link_url)}
                   className="btn btn-primary"
                 >
                   Join Session

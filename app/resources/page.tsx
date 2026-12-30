@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-
+import { createBrowserClient } from '@supabase/ssr';
 export default function ResourcesPage() {
   const router = useRouter();
   const [resources, setResources] = useState<any[]>([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, totalPages: 1 });
   const [loading, setLoading] = useState(true);
-  
+
   const [category, setCategory] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isProfileComplete, setIsProfileComplete] = useState(false);
@@ -48,8 +48,19 @@ export default function ResourcesPage() {
   };
 
   useEffect(() => {
-    checkProfile();
-    fetchResources(1);
+    let ignore = false;
+    const init = async () => {
+      const supabase = createBrowserClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      );
+      const { data: { session } } = await supabase.auth.getSession();
+      if (ignore) return;
+      fetchResources(1);
+      if (session) checkProfile();
+    };
+    init()
+    return () => { ignore = true; };
   }, []);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -62,7 +73,7 @@ export default function ResourcesPage() {
       router.push('/login?next=/resources');
       return;
     }
-    
+
     if (!isProfileComplete) {
       alert('Please complete your profile details before accessing resources.');
       router.push('/profile');
@@ -79,7 +90,6 @@ export default function ResourcesPage() {
         <h1 style={{ fontSize: '2rem', fontWeight: 800 }}>Preparation Resources</h1>
         <p style={{ color: 'var(--text2)' }}>Access a curated library of learning roadmaps, guides, and tools.</p>
       </div>
-
       <div className="card" style={{ marginBottom: '2rem' }}>
         <form onSubmit={handleSearch} style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 200px' }}>
@@ -132,16 +142,16 @@ export default function ResourcesPage() {
               <div style={{ color: 'var(--text)', whiteSpace: 'pre-wrap', fontSize: '0.95rem' }}>
                 {resource.description}
               </div>
-              
+
               <div style={{ borderTop: '1px solid var(--border)', paddingTop: '1rem', display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-                <button 
+                <button
                   onClick={() => {
                     if (resource.pdf_path) {
                       handleAccessResource(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/resources/${resource.pdf_path}`);
                     } else if (resource.link_url) {
                       handleAccessResource(resource.link_url);
                     }
-                  }} 
+                  }}
                   className="btn btn-primary"
                 >
                   {resource.pdf_path ? 'Read PDF' : 'Access Link'}

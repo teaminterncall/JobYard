@@ -1,15 +1,33 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-
+import { createBrowserClient } from '@supabase/ssr';
 export default function ResumesPage() {
   const [resumes, setResumes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
-  
+
   useEffect(() => {
-    fetchResumes();
+    let ignore = false;
+    const init = async () => {
+      const supabase = createBrowserClient(
+        process.env.NEXT_PUBLIC_SUPBASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      );
+      const { data: { session } } = await supabase.auth.getSession();
+      if (ignore) return;
+      if (!session) {
+        setError('Please sign in to see your resume');
+        setLoading(false);
+        return;
+      }
+      fetchResumes();
+    };
+    init();
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const fetchResumes = async () => {
@@ -47,7 +65,7 @@ export default function ResumesPage() {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      
+
       const uploadRes = await fetch('/api/resumes/upload', {
         method: 'POST',
         body: formData,
@@ -111,7 +129,7 @@ export default function ResumesPage() {
 
       <div className="card" style={{ marginBottom: '2rem' }}>
         <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem', fontWeight: 600 }}>Upload New Resume</h2>
-        
+
         {error && (
           <div style={{ padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem', backgroundColor: 'rgba(239,68,68,0.1)', color: 'var(--error)' }}>
             {error}
@@ -119,22 +137,21 @@ export default function ResumesPage() {
         )}
 
         <div style={{ padding: '2rem', border: '2px dashed var(--border)', borderRadius: '8px', textAlign: 'center' }}>
-          <label 
-            className={`btn ${uploading ? 'btn-outline' : 'btn-primary'}`} 
+          <label
+            className={`btn ${uploading ? 'btn-outline' : 'btn-primary'}`}
             style={{ cursor: uploading ? 'not-allowed' : 'pointer' }}
           >
             {uploading ? 'Uploading...' : 'Select PDF or DOCX (Max 5MB)'}
-            <input 
-              type="file" 
-              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" 
-              style={{ display: 'none' }} 
+            <input
+              type="file"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              style={{ display: 'none' }}
               onChange={handleFileUpload}
               disabled={uploading}
             />
           </label>
         </div>
       </div>
-
       <div>
         <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem', fontWeight: 600 }}>Your Files</h2>
         {loading ? (
@@ -164,17 +181,17 @@ export default function ResumesPage() {
                     </p>
                   </div>
                 </div>
-                
+
                 <div style={{ display: 'flex', gap: '0.5rem', width: '100%' }}>
-                  <button 
-                    className="btn btn-outline" 
+                  <button
+                    className="btn btn-outline"
                     style={{ flex: 1 }}
                     onClick={() => handleDownload(resume.id)}
                   >
                     Download
                   </button>
-                  <button 
-                    className="btn btn-danger" 
+                  <button
+                    className="btn btn-danger"
                     style={{ flex: 1 }}
                     onClick={() => handleDelete(resume.id)}
                   >

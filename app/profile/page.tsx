@@ -1,12 +1,13 @@
 'use client';
 // @ts-nocheck
 import { useEffect, useState } from 'react';
-
+import Link from 'next/link';
+import { createBrowserClient } from '@supabase/ssr';
 export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ text: '', type: '' });
-
+  const [signedOut, setSignedOut] = useState(false);
   const [formData, setFormData] = useState({
     full_name: '',
     phone: '',
@@ -17,8 +18,19 @@ export default function ProfilePage() {
   });
 
   useEffect(() => {
+    let ignore = false;
     async function loadProfile() {
       try {
+        const supabase = createBrowserClient(
+          process.env.NEXT_PUBLIC_SUPABASE_URL!,
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+        );
+        const { data: { session } } = await supabase.auth.getSession();
+        if (ignore) return;
+        if (!session) {
+          setSignedOut(true);
+          return;
+        }
         const res = await fetch('/api/profile');
         if (res.ok) {
           const data = await res.json();
@@ -36,10 +48,11 @@ export default function ProfilePage() {
       } catch (err) {
         setMessage({ text: 'Error loading profile', type: 'error' });
       } finally {
-        setLoading(false);
+        if (!ignore) setLoading(false);
       }
     }
     loadProfile();
+    return () => { ignore = true; };
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -50,7 +63,6 @@ export default function ProfilePage() {
     e.preventDefault();
     setSaving(true);
     setMessage({ text: '', type: '' });
-
     try {
       const payload = { ...formData };
       if (payload.graduation_year) {
@@ -84,14 +96,19 @@ export default function ProfilePage() {
   if (loading) {
     return <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--text2)' }}>Loading profile...</div>;
   }
-
+  if (signedOut) {
+    return (
+      <p style={{ textAlign: 'center', padding: '3rem 0' }}>
+        Please <Link href="/login">sign in</Link> to view your profile.
+      </p>
+    );
+  }
   return (
     <div style={{ maxWidth: '600px', margin: '0 auto' }}>
       <div style={{ marginBottom: '2rem' }}>
         <h1 style={{ fontSize: '2rem', fontWeight: 800 }}>Your Profile</h1>
         <p style={{ color: 'var(--text2)' }}>Manage your personal information.</p>
       </div>
-
       <div className="card">
         {message.text && (
           <div style={{
@@ -104,7 +121,6 @@ export default function ProfilePage() {
             {message.text}
           </div>
         )}
-
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div>
             <label className="label">Full Name</label>
@@ -172,7 +188,6 @@ export default function ProfilePage() {
               onChange={handleChange}
             />
           </div>
-
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
             <button type="submit" className="btn btn-primary" disabled={saving} style={{ minWidth: '120px' }}>
               {saving ? 'Saving...' : 'Save Profile'}

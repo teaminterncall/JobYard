@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase-client';
+import { createBrowserClient } from '@supabase/ssr';
 import Link from 'next/link';
 
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  
+  const [signedOut, setSignedOut] = useState(false);
   // Form State
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
@@ -20,7 +20,7 @@ export default function ApplicationsPage() {
     applied_date: new Date().toISOString().split('T')[0],
     notes: ''
   });
-  
+
   // Edit State
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -40,7 +40,25 @@ export default function ApplicationsPage() {
   };
 
   useEffect(() => {
-    fetchApplications();
+    let ignore = false;
+    const init = async () => {
+      const supabase = createBrowserClient(
+        process.env.NEXT_PUBLIC_SUPBASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      );
+      const { data: { session } } = await supabase.auth.getSession();
+      if (ignore) return;
+      if (!session) {
+        setSignedOut(true);
+        setLoading(false);
+        return;
+      }
+      fetchApplications();
+    };
+    init();
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -135,6 +153,13 @@ export default function ApplicationsPage() {
       default: return { backgroundColor: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)' };
     }
   };
+  if (signedOut) {
+    return (
+      <p style={{ textAlign: 'center', padding: '3rem 0' }}>
+        Please <Link href="/login">sign in</Link> to track your applications.
+      </p>
+    );
+  }
 
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto' }}>
@@ -143,8 +168,8 @@ export default function ApplicationsPage() {
           <h1 style={{ fontSize: '2rem', fontWeight: 800 }}>Job Tracker</h1>
           <p style={{ color: 'var(--text2)' }}>Track applications across JobYard and other platforms.</p>
         </div>
-        <button 
-          className="btn btn-primary" 
+        <button
+          className="btn btn-primary"
           onClick={() => { cancelForm(); setShowForm(true); }}
         >
           + Add Application
@@ -167,7 +192,6 @@ export default function ApplicationsPage() {
                 <input required type="text" name="job_title" className="input-field" value={formData.job_title} onChange={handleInputChange} />
               </div>
             </div>
-
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               <div>
                 <label className="label">Location</label>
@@ -178,7 +202,6 @@ export default function ApplicationsPage() {
                 <input type="text" name="platform" className="input-field" value={formData.platform} onChange={handleInputChange} placeholder="e.g. JobYard, LinkedIn" />
               </div>
             </div>
-
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
               <div>
                 <label className="label">Status</label>
@@ -212,7 +235,6 @@ export default function ApplicationsPage() {
           </form>
         </div>
       )}
-
       {loading ? (
         <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--text2)' }}>Loading applications...</div>
       ) : applications.length === 0 ? (
@@ -235,13 +257,12 @@ export default function ApplicationsPage() {
                     {app.company_name} {app.location && `• ${app.location}`}
                   </div>
                 </div>
-                
+
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <button onClick={() => handleEdit(app)} className="btn btn-outline" style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem' }}>Edit</button>
                   <button onClick={() => handleDelete(app.id)} className="btn btn-danger" style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem' }}>Delete</button>
                 </div>
               </div>
-              
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap', fontSize: '0.875rem' }}>
                 <span style={{ color: 'var(--text3)' }}>Platform: <span style={{ color: 'var(--text)' }}>{app.platform}</span></span>
                 <span style={{ color: 'var(--border2)' }}>|</span>
@@ -255,7 +276,6 @@ export default function ApplicationsPage() {
                   </>
                 )}
               </div>
-
               {app.notes && (
                 <div style={{ backgroundColor: 'var(--surface2)', padding: '0.75rem', borderRadius: '6px', fontSize: '0.875rem', color: 'var(--text2)', whiteSpace: 'pre-wrap' }}>
                   {app.notes}
